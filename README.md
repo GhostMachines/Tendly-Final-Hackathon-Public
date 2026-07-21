@@ -128,8 +128,8 @@ You need a recent version of Node.js and pnpm.
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/GhostMachines/Tendly-Final-Hackathon-Public.git
-   cd Tendly-Final-Hackathon-Public
+   git clone https://github.com/GhostMachines/Tendly.git
+   cd Tendly
    ```
 
 2. Install the project metadata and lockfile state:
