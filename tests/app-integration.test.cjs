@@ -191,11 +191,18 @@ test('task creation consistently omits the disabled GPT-5.6 breakdown feature', 
   assert.doesNotMatch(client, /OPENAI_API_KEY/);
 });
 
-test('judge pet switching shows five Growth controls without changing the active pet', () => {
-  const { context, app } = boot({ onboarded: true, hatched: true, tutorialSeen: true, petType: 'soli', petName: 'Pip', judgePetSwitching: true, tasks: [], completedPets: [] });
+test('judge pet switching updates and persists the active pet', () => {
+  const initial = { onboarded: true, hatched: true, tutorialSeen: true, petType: 'soli', petName: 'Pip', judgePetSwitching: true, tasks: [], completedPets: [] };
+  const { context, app, storage } = boot(initial);
   vm.runInContext("screen = 'pet'; render()", context);
   assert.equal((app.innerHTML.match(/data-judge-pet-switch=/g) || []).length, 5);
-  vm.runInContext("judgePetPreview = 'puff'; render()", context);
+  vm.runInContext("switchActivePet('puff'); render()", context);
   assert.match(app.innerHTML, /Puff's journey/);
-  assert.equal(vm.runInContext('state.petType', context), 'soli');
+  assert.equal(vm.runInContext('state.petType', context), 'puff');
+  const saved = JSON.parse(storage.get('tendli-demo-v1'));
+  assert.equal(saved.petType, 'puff');
+  assert.equal(saved.petName, 'Puff');
+  const reloaded = boot(saved);
+  assert.equal(vm.runInContext('state.petType', reloaded.context), 'puff');
+  assert.match(vm.runInContext("screen = 'pet'; render(); app.innerHTML", reloaded.context), /Puff's journey/);
 });

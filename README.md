@@ -38,7 +38,7 @@ If a pet goes two days without care, it runs away. Completing two new tasks brin
 - Use a focused mobile-first interface with a phone-frame presentation on larger screens.
 - Complete onboarding, egg hatching, and a short replayable walkthrough.
 - Configure in-app due reminders, larger text, and reduced motion.
-- Use local judging controls to preview growth stages, switch between pet previews, accelerate growth, replay hatching, and test runaway recovery.
+- Use local judging controls to preview growth stages, switch the active pet, accelerate growth, replay hatching, and test runaway recovery.
 
 Tendly does not include an in-app AI feature and does not call a live GPT API from the current interface.
 
