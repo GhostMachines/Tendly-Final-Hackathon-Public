@@ -43,6 +43,7 @@ const defaults = {
   completedPets: [],
   judgeGrowthEveryTask: false,
   judgeStageControls: false,
+  judgePetSwitching: false,
   largeText: false,
   reducedMotion: false,
   dailyTaskGoal: 1,
@@ -111,6 +112,7 @@ let stageNoticeTimer = null;
 let returnNotice = null;
 let returnNoticeTimer = null;
 let judgeStagePreview = null;
+let judgePetPreview = null;
 let runawayPreview = false;
 let runawayPreviewDismissed = false;
 let editTaskId = null;
@@ -428,20 +430,25 @@ function awardGrowthPoint(amount = 1) {
 
 function collectionCard(companion) {
   const entry = state.completedPets.find(item => (typeof item === 'string' ? item : item.petType) === companion.id);
-  if (!entry) return `<article class="collection-card undiscovered">${eggArt(companion.id, 60)}<div><strong>${companion.name}</strong><small>Not grown yet</small></div></article>`;
+  const displayedPetId = judgePetPreview || state.petType;
+  const switchButton = state.judgePetSwitching ? `<button class="collection-switch ${displayedPetId === companion.id ? 'active' : ''}" data-judge-pet-switch="${companion.id}" ${displayedPetId === companion.id ? 'disabled' : ''}>${displayedPetId === companion.id ? 'Active' : 'Switch'}</button>` : '';
+  if (!entry) return `<article class="collection-card undiscovered">${eggArt(companion.id, 60)}<div><strong>${companion.name}</strong><small>Not grown yet</small></div>${switchButton}</article>`;
   const collectedName = typeof entry === 'string' ? companion.name : entry.name;
-  return `<article class="collection-card collected">${petArt('idle', 68, companion.id, 2)}<div><strong>${esc(collectedName)}</strong><small>Grown · Chilling</small></div><span>✓</span></article>`;
+  return `<article class="collection-card collected">${petArt('idle', 68, companion.id, 2)}<div><strong>${esc(collectedName)}</strong><small>Grown · Chilling</small></div>${switchButton || '<span>✓</span>'}</article>`;
 }
 
 function petScreen() {
   const displayStage = judgeStagePreview ?? state.growthStage;
+  const displayPetId = state.judgePetSwitching && judgePetPreview ? judgePetPreview : state.petType;
+  const previewingPet = displayPetId !== state.petType;
+  const displayPetName = previewingPet ? companionById(displayPetId).name : state.petName;
   const complete = state.growthStage >= 2;
   const nextTarget = state.growthStage === 0 ? growthThresholds[1] : growthThresholds[2];
   const remaining = Math.max(0, nextTarget - state.growthPoints);
   const progress = Math.min(100, Math.round((state.growthPoints / growthThresholds[2]) * 100));
-  const growthHeadline = displayStage === 0 ? `${esc(state.petName)} is a baby` : displayStage === 1 ? `${esc(state.petName)} is growing` : `${esc(state.petName)} is all grown up!`;
+  const growthHeadline = displayStage === 0 ? `${esc(displayPetName)} is a baby` : displayStage === 1 ? `${esc(displayPetName)} is growing` : `${esc(displayPetName)} is all grown up!`;
   const judgeControls = state.judgeStageControls ? `<div class="stage-preview"><small>Judge stage preview</small><div>${growthLabels.map((label, index) => `<button data-preview-stage="${index}" class="${displayStage === index ? 'active' : ''}">${label}</button>`).join('')}</div></div>` : '';
-  return `<section class="app-screen growth-page"><header class="growth-header"><div><small>Growth</small><h1>${esc(state.petName)}'s journey</h1></div><img class="header-logo" src="${assets.logo}" alt="Tendli" loading="eager" decoding="async"></header><div class="growth-scroll"><article class="growth-hero ${complete ? 'complete' : ''}" data-tutorial-target="growth-hero"><span class="growth-stage-badge">${growthLabels[displayStage]}${judgeStagePreview !== null ? ' · Preview' : ''}</span><div class="growth-pet">${petArt('idle', 158, state.petType, displayStage)}</div><h2>${growthHeadline}</h2><p>${complete ? 'They are safely added to your collection and ready to relax.' : `${remaining} more ${remaining === 1 ? 'Growth Day' : 'Growth Days'} until the next stage.`}</p><div class="growth-track"><i style="width:${progress}%"></i></div><small>${state.growthPoints} / ${growthThresholds[2]} Growth Days</small>${complete ? (state.completedPets.length < availableCompanions.length ? '<button class="new-egg-button" data-new-egg>Choose another egg</button>' : '<span class="collection-complete">✦ All available friends are grown</span>') : ''}${judgeControls}</article><section class="collection-section"><div class="collection-heading"><div><small>Collection</small><h2>Your grown friends</h2></div><strong>${state.completedPets.length}/${availableCompanions.length}</strong></div><div class="collection-grid">${companions.map(collectionCard).join('')}</div></section></div></section>${bottomNav()}`;
+  return `<section class="app-screen growth-page"><header class="growth-header"><div><small>Growth</small><h1>${esc(displayPetName)}'s journey</h1></div><img class="header-logo" src="${assets.logo}" alt="Tendli" loading="eager" decoding="async"></header><div class="growth-scroll"><article class="growth-hero ${complete ? 'complete' : ''}" data-tutorial-target="growth-hero"><span class="growth-stage-badge">${growthLabels[displayStage]}${judgeStagePreview !== null || previewingPet ? ' · Preview' : ''}</span><div class="growth-pet">${petArt('idle', 158, displayPetId, displayStage)}</div><h2>${growthHeadline}</h2><p>${complete ? 'They are safely added to your collection and ready to relax.' : `${remaining} more ${remaining === 1 ? 'Growth Day' : 'Growth Days'} until the next stage.`}</p><div class="growth-track"><i style="width:${progress}%"></i></div><small>${state.growthPoints} / ${growthThresholds[2]} Growth Days</small>${complete ? (state.completedPets.length < availableCompanions.length ? '<button class="new-egg-button" data-new-egg>Choose another egg</button>' : '<span class="collection-complete">✦ All available friends are grown</span>') : ''}${judgeControls}</article><section class="collection-section"><div class="collection-heading"><div><small>Collection</small><h2>Your grown friends</h2></div><strong>${state.completedPets.length}/${availableCompanions.length}</strong></div><div class="collection-grid">${companions.map(collectionCard).join('')}</div></section></div></section>${bottomNav()}`;
 }
 
 function profileScreen() {
@@ -470,7 +477,7 @@ function renameSheet() {
 }
 
 function judgingSheet() {
-  return `<div class="sheet-overlay"><section class="add-sheet judging-sheet"><div class="sheet-handle"></div><div class="sheet-title"><div><small>Demo tools</small><h2>Judging settings</h2></div><button type="button" data-close aria-label="Close">×</button></div><p class="judging-intro">Preview the lifecycle without changing the normal care rules.</p><div class="judging-options"><div class="judge-option"><p><strong>Accelerated growth</strong><small>Every newly completed task adds one Growth Day. This differs from normal daily-goal growth.</small></p><button class="switch ${state.judgeGrowthEveryTask ? 'on' : ''}" data-judge-fast aria-label="Accelerated growth"><i></i></button></div><div class="judge-option"><p><strong>Stage preview</strong><small>Compare Baby, Growing, and Grown on the Growth screen.</small></p><button class="switch ${state.judgeStageControls ? 'on' : ''}" data-judge-stages aria-label="Stage preview"><i></i></button></div></div><div class="judge-previews"><button class="preview-hatch-button" data-preview-hatch>Replay hatch animation</button><button class="preview-runaway-button" data-preview-runaway>Test runaway and return</button></div><small class="judge-note">These settings stay only in this browser.</small></section></div>`;
+  return `<div class="sheet-overlay"><section class="add-sheet judging-sheet"><div class="sheet-handle"></div><div class="sheet-title"><div><small>Demo tools</small><h2>Judging settings</h2></div><button type="button" data-close aria-label="Close">×</button></div><p class="judging-intro">Preview the lifecycle without changing the normal care rules.</p><div class="judging-options"><div class="judge-option"><p><strong>Accelerated growth</strong><small>Every newly completed task adds one Growth Day. This differs from normal daily-goal growth.</small></p><button class="switch ${state.judgeGrowthEveryTask ? 'on' : ''}" data-judge-fast aria-label="Accelerated growth"><i></i></button></div><div class="judge-option"><p><strong>Stage preview</strong><small>Compare Baby, Growing, and Grown on the Growth screen.</small></p><button class="switch ${state.judgeStageControls ? 'on' : ''}" data-judge-stages aria-label="Stage preview"><i></i></button></div><div class="judge-option"><p><strong>Pet switching</strong><small>Show simple Switch buttons beside every pet on Growth.</small></p><button class="switch ${state.judgePetSwitching ? 'on' : ''}" data-judge-pet-switching aria-label="Pet switching"><i></i></button></div></div><div class="judge-previews"><button class="preview-hatch-button" data-preview-hatch>Replay hatch animation</button><button class="preview-runaway-button" data-preview-runaway>Test runaway and return</button></div><small class="judge-note">These settings stay only in this browser.</small></section></div>`;
 }
 
 function eggPickerSheet() {
@@ -931,6 +938,10 @@ function bind() {
     }, 210);
   });
   document.querySelectorAll('[data-preview-stage]').forEach(button => button.onclick = () => { judgeStagePreview = Number(button.dataset.previewStage); render(); });
+  document.querySelectorAll('[data-judge-pet-switch]').forEach(button => button.onclick = () => {
+    judgePetPreview = normalizePetId(button.dataset.judgePetSwitch);
+    render();
+  });
   document.querySelector('[data-new-egg]')?.addEventListener('click', () => {
     const nextCompanion = availableCompanions.find(companion => !isPetCollected(companion.id));
     if (!nextCompanion) return;
@@ -957,6 +968,7 @@ function bind() {
     state.awayRecoveryCount = 0;
     state.runawayNoticeDismissed = false;
     judgeStagePreview = null;
+    judgePetPreview = null;
     eggPickerOpen = false;
     hatchPreviewOnly = false;
     resetHatchProgress();
@@ -1025,6 +1037,12 @@ function bind() {
     save();
     event.currentTarget.classList.toggle('on', state.judgeStageControls);
   });
+  document.querySelector('[data-judge-pet-switching]')?.addEventListener('click', event => {
+    state.judgePetSwitching = !state.judgePetSwitching;
+    if (!state.judgePetSwitching) judgePetPreview = null;
+    save();
+    event.currentTarget.classList.toggle('on', state.judgePetSwitching);
+  });
   document.querySelector('[data-preview-hatch]')?.addEventListener('click', () => {
     judgingOpen = false;
     hatchPreviewOnly = true;
@@ -1058,7 +1076,7 @@ function bind() {
   };
   document.querySelector('[data-reset]')?.addEventListener('click', () => { resetOpen = true; render(); });
   document.querySelector('[data-cancel-reset]')?.addEventListener('click', () => { resetOpen = false; render(); });
-  document.querySelector('[data-confirm-reset]')?.addEventListener('click', () => { localStorage.removeItem(KEY); localStorage.removeItem('taskpet-demo-v1'); localStorage.removeItem('taskpet-figma-v2'); state = { ...defaults, tasks: [], completedPets: [], dailyProgress: { date: today(), feedCount: 0, growthAwarded: false } }; onboardingPetId = defaults.petType; onboardingName = ''; editTaskId = null; resetHatchProgress(); hatchPreviewOnly = false; growthEvent = null; stageNotice = null; returnNotice = null; clearTimeout(returnNoticeTimer); returnNoticeTimer = null; taskReaction = false; goalCelebration = false; judgeStagePreview = null; screen = 'welcome'; tutorialOpen = false; resetOpen = false; judgingOpen = false; eggPickerOpen = false; render(); });
+  document.querySelector('[data-confirm-reset]')?.addEventListener('click', () => { localStorage.removeItem(KEY); localStorage.removeItem('taskpet-demo-v1'); localStorage.removeItem('taskpet-figma-v2'); state = { ...defaults, tasks: [], completedPets: [], dailyProgress: { date: today(), feedCount: 0, growthAwarded: false } }; onboardingPetId = defaults.petType; onboardingName = ''; editTaskId = null; resetHatchProgress(); hatchPreviewOnly = false; growthEvent = null; stageNotice = null; returnNotice = null; clearTimeout(returnNoticeTimer); returnNoticeTimer = null; taskReaction = false; goalCelebration = false; judgeStagePreview = null; judgePetPreview = null; screen = 'welcome'; tutorialOpen = false; resetOpen = false; judgingOpen = false; eggPickerOpen = false; render(); });
 }
 
 function toggleTask(id) {

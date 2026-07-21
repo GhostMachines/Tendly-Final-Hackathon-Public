@@ -38,7 +38,7 @@ If a pet goes two days without care, it runs away. Completing two new tasks brin
 - Use a focused mobile-first interface with a phone-frame presentation on larger screens.
 - Complete onboarding, egg hatching, and a short replayable walkthrough.
 - Configure in-app due reminders, larger text, and reduced motion.
-- Use local judging controls to preview growth stages, accelerate growth, replay hatching, and test runaway recovery.
+- Use local judging controls to preview growth stages, switch between pet previews, accelerate growth, replay hatching, and test runaway recovery.
 
 Tendly does not include an in-app AI feature and does not call a live GPT API from the current interface.
 
@@ -128,7 +128,7 @@ You need a recent version of Node.js and pnpm.
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/GhostMachines/Tendly-Final-Hackathon-Public
+   git clone https://github.com/GhostMachines/Tendly-Final-Hackathon-Public.git
    cd Tendly-Final-Hackathon-Public
    ```
 
@@ -174,7 +174,7 @@ There is no separate lint script currently defined.
 5. Complete the tasks and observe the feeding animation and happy pet state.
 6. Open **Growth** to review the pet's current stage and collection.
 7. Open **Profile → Judging settings** for the local demo controls.
-8. Enable **Accelerated growth** to move through the stages more quickly, or enable **Stage preview** to compare Baby, Growing, and Grown artwork.
+8. Enable **Accelerated growth** to move through the stages more quickly, enable **Stage preview** to compare Baby, Growing, and Grown artwork, or enable **Pet switching** to show Switch buttons beside all five pets on Growth.
 9. After the current pet is grown, choose another available egg to continue with a different pet.
 
 The app does not implement a `?demo=true` URL mode. Demo tools are available inside **Profile → Judging settings** and affect only the current browser's saved state.
@@ -193,7 +193,7 @@ The resulting `dist/` directory contains the static application. It can also be 
 pnpm start:prod
 ```
 
-Public demo: [ADD DEPLOYMENT URL]
+Public demo: [https://tendly-final-hackathon-public.vercel.app](https://tendly-final-hackathon-public.vercel.app)
 
 ## Known limitations
 
@@ -215,4 +215,4 @@ Tendly is available under the [MIT License](LICENSE). Copyright (c) 2026 Marc Si
 
 ## Developer note to the judges
 
-Hi judges — Tendly is my first full app project and my first hackathon submission. I started with the idea of making productivity feel more personal by connecting small daily tasks to caring for a virtual pet. I designed the product direction, pet system, visual style, growth stages, and core experience, then used Codex with GPT-5.6 to help turn those ideas into a working app, solve bugs, and prepare the final build. I learned a huge amount during the process, especially about scoping, testing, state management, deployment, and working carefully with AI-generated code. Thank you for taking the time to try Tendly!
+Hi judges — Tendly is my first full app project and my first hackathon submission. I started with the idea of making productivity feel more personal by connecting small daily tasks to caring for a virtual pet. I designed the product direction, pet system, visual style, growth stages, and core experience, then used Codex with GPT-5.6 to help turn those ideas into a working app, solve bugs, and prepare the final build. I learned a huge amount during the process, especially about scoping, testing, state management, deployment, and working carefully with AI-generated code. Thank you for taking the time to try Tendly.

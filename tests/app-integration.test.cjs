@@ -190,3 +190,12 @@ test('task creation consistently omits the disabled GPT-5.6 breakdown feature', 
   assert.doesNotMatch(client, /\/api\/break-down-task/);
   assert.doesNotMatch(client, /OPENAI_API_KEY/);
 });
+
+test('judge pet switching shows five Growth controls without changing the active pet', () => {
+  const { context, app } = boot({ onboarded: true, hatched: true, tutorialSeen: true, petType: 'soli', petName: 'Pip', judgePetSwitching: true, tasks: [], completedPets: [] });
+  vm.runInContext("screen = 'pet'; render()", context);
+  assert.equal((app.innerHTML.match(/data-judge-pet-switch=/g) || []).length, 5);
+  vm.runInContext("judgePetPreview = 'puff'; render()", context);
+  assert.match(app.innerHTML, /Puff's journey/);
+  assert.equal(vm.runInContext('state.petType', context), 'soli');
+});

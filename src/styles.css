@@ -435,3 +435,9 @@
   animation:none!important;
   transition:none!important;
 }
+
+/* Judge-only pet switching controls. */
+.collection-switch{margin-left:auto;padding:7px 10px;border:1px solid rgba(232,140,69,.2);border-radius:11px;background:var(--soft);color:var(--deep);font-size:8px;font-weight:900}
+.collection-switch.active{border-color:transparent;background:#EBF4E4;color:var(--green)}
+.collection-switch:disabled{opacity:1;cursor:default}
+.collection-card.undiscovered .collection-switch{opacity:1}
