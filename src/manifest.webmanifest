@@ -1,0 +1,9 @@
+{
+  "name": "Tendli",
+  "short_name": "Tendli",
+  "description": "A focused to-do app where daily progress helps a virtual companion grow.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fef4e4",
+  "theme_color": "#f4a261"
+}
